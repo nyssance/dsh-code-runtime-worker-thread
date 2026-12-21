@@ -3,6 +3,7 @@ import { createHash } from "node:crypto"
 import { chmodSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { compileFunction } from "node:vm"
 
 const roots: string[] = []
 afterEach(() => {
@@ -96,7 +97,15 @@ test("successful build applies only allowed changes and preserves unrelated file
   f.preserved()
   expect(readFileSync(join(f.root, "npm-args"), "utf8")).toContain("--ignore-scripts")
   const unpack = (file: string) => Bun.spawnSync(["tar", "-xOzf", f.out, `package/${file}`]).stdout.toString()
-  const manifest = JSON.parse(unpack("package.json"))
+  const manifest = JSON.parse(unpack("package.json")) as {
+    name: string
+    version: string
+    upstream: { version: string; integrity: string }
+    dependencies: Record<string, string>
+    peerDependencies: Record<string, string>
+    exports: { "./worker": string; "./capabilities": { default: string } }
+    publishConfig?: unknown
+  }
   expect(manifest.name).toBe("@nyssance/dsh-code-runtime-worker-thread")
   expect(manifest.version).toBe("0.1.2-rc.1.nyssance.1")
   expect(manifest.upstream.version).toBe("0.1.2-rc.1")
@@ -116,11 +125,10 @@ test("successful build applies only allowed changes and preserves unrelated file
   const selection = entry
     .slice(entry.indexOf("let typeStripperBackend"), entry.indexOf("\n})();") + 7)
     .replaceAll("import.meta.url", '"file:///fixture.js"')
-  const select = new Function(
-    "nodeModule",
-    "process",
-    selection + "\nreturn { strip: stripTypeScriptTypes, backend: typeStripperBackend };"
-  )
+  const select = compileFunction(
+    selection + "\nreturn { strip: stripTypeScriptTypes, backend: typeStripperBackend };",
+    ["nodeModule", "process"]
+  ) as (nodeModule: object, process: object) => { strip: (text: string) => string; backend: string }
   let nativeCalls = 0
   const native = {
     stripTypeScriptTypes: (text: string) => {

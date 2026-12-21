@@ -3,10 +3,10 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, wr
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
-const workflow = Bun.YAML.parse(readFileSync(join(import.meta.dirname, ".github/workflows/publish.yml"), "utf8")) as any
-const check = workflow.jobs.publish.steps.find(
-  (step: any) => step.name === "Refuse to republish an existing version"
-).run
+const workflow = Bun.YAML.parse(readFileSync(join(import.meta.dirname, ".github/workflows/publish.yml"), "utf8")) as {
+  jobs: { publish: { steps: { name?: string; run: string }[] } }
+}
+const check = workflow.jobs.publish.steps.find((step) => step.name === "Refuse to republish an existing version")!.run
 
 for (const [label, response, status, version, expectedTag, event = "workflow_dispatch", ref = "main"] of [
   ["absent prerelease", '{"error":{"code":"E404"}}', 1, "0.1.2-rc.1", "next"],
@@ -63,7 +63,7 @@ test("dispatch version stays one literal argument and cannot run shell substitut
     writeFileSync(join(root, "bin/bun"), '#!/bin/sh\nprintf "%s\\n" "$#" "$1" "$2" > "$FIXTURE/args"\nexit 1\n')
     chmodSync(join(root, "bin/bun"), 0o755)
     const input = '1.2.3;$(touch "$FIXTURE/injected")'
-    const build = workflow.jobs.publish.steps.find((step: any) => step.name === "Build").run
+    const build = workflow.jobs.publish.steps.find((step) => step.name === "Build")!.run
     const result = Bun.spawnSync(["bash", "-c", build], {
       env: {
         ...process.env,

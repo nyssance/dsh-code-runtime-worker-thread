@@ -23,7 +23,10 @@ const publishedVersion = forkVersion(version, readFileSync(join(root, "FORK_REVI
 
 const work = mkdtempSync(join(tmpdir(), "dsh-worker-build-"))
 try {
-  const packed = JSON.parse(await $`npm pack ${UPSTREAM}@${version} --ignore-scripts --json`.cwd(work).text())
+  const packed = JSON.parse(await $`npm pack ${UPSTREAM}@${version} --ignore-scripts --json`.cwd(work).text()) as {
+    filename: unknown
+    integrity: unknown
+  }[]
   if (!Array.isArray(packed) || packed.length !== 1) throw new Error("npm pack must produce exactly one tarball")
   const tarball = packed[0].filename
   if (typeof tarball !== "string" || !/^[a-zA-Z0-9_.-]+\.tgz$/.test(tarball))
@@ -130,7 +133,10 @@ const stripTypeScriptTypes = (() => {
   writeFileSync(readme, readFileSync(join(root, "FORK_NOTES.md"), "utf8") + "\n---\n\n" + readFileSync(readme, "utf8"))
 
   const manifestPath = join(pkg, "package.json")
-  const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as Record<string, unknown>
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as Record<string, unknown> & {
+    description?: string
+    files?: string[]
+  }
   if (manifest.name !== UPSTREAM || manifest.version !== version) throw new Error("upstream manifest mismatch")
   manifest.name = FORK
   manifest.version = publishedVersion
