@@ -15,8 +15,10 @@ export function forkVersion(upstream: string, revision: string): string {
 
 if (import.meta.main) {
   const root = import.meta.dirname
-  console.log(forkVersion(
-    process.argv[2] ?? readFileSync(join(root, "UPSTREAM_VERSION"), "utf8").trim(),
-    readFileSync(join(root, "FORK_REVISION"), "utf8").trim(),
-  ))
+  console.log(
+    forkVersion(
+      process.argv[2] ?? readFileSync(join(root, "UPSTREAM_VERSION"), "utf8").trim(),
+      readFileSync(join(root, "FORK_REVISION"), "utf8").trim()
+    )
+  )
 }

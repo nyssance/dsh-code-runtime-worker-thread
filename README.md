@@ -20,14 +20,11 @@ bun add @nyssance/dsh-code-runtime-worker-thread@<fork-version>
 ```
 
 ```js
-import {
-  runtimeCapabilities,
-  assertEnforcedLimits,
-} from '@nyssance/dsh-code-runtime-worker-thread/capabilities'
+import { assertEnforcedLimits, runtimeCapabilities } from "@nyssance/dsh-code-runtime-worker-thread/capabilities"
 
 // Optional composition-time check, before mounting the runtime:
-assertEnforcedLimits()                  // requires both limits
-assertEnforcedLimits(['computeMs'])     // requires only this limit
+assertEnforcedLimits() // requires both limits
+assertEnforcedLimits(["computeMs"]) // requires only this limit
 ```
 
 The pure preflight starts no workers. Unknown names and empty requirement lists are

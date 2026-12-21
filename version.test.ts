@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test"
+
 import { forkVersion } from "./version"
 
 test("fork revisions preserve upstream identity without colliding with its next patch", () => {

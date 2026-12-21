@@ -14,15 +14,12 @@ host bindings require separate lifecycle management.
 The additive capability API is pure and starts no workers:
 
 ```js
-import {
-  runtimeCapabilities,
-  assertEnforcedLimits,
-} from '@nyssance/dsh-code-runtime-worker-thread/capabilities'
+import { assertEnforcedLimits, runtimeCapabilities } from "@nyssance/dsh-code-runtime-worker-thread/capabilities"
 
 // Optional: fail before mounting when both limits are required.
 assertEnforcedLimits()
 // Or require just one supported limit:
-assertEnforcedLimits(['computeMs'])
+assertEnforcedLimits(["computeMs"])
 ```
 
 Capability flags are conservative on Bun, tested with 1.4.0, and remain false until
